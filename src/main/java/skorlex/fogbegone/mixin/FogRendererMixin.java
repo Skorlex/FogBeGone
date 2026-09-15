@@ -16,6 +16,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import skorlex.fogbegone.config.ConfigManager;
 import skorlex.fogbegone.util.ModOptions;
 
 @Mixin(FogRenderer.class)
@@ -23,6 +24,9 @@ public class FogRendererMixin {
 
     @Inject(method = "getFogType", at = @At("RETURN"), cancellable = true)
     private void onGetFogType(Camera camera, CallbackInfoReturnable<FogType> cir) {
+        // If the mod is disabled globally, do not alter the fog type
+        if (!ConfigManager.isModEnabled) return;
+
         FogType current = cir.getReturnValue();
         if (current == FogType.WATER && ModOptions.UNDERWATER_FOG_OPACITY.get() == 0) {
             cir.setReturnValue(FogType.ATMOSPHERIC);
@@ -36,6 +40,11 @@ public class FogRendererMixin {
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/fog/environment/FogEnvironment;isApplicable(Lnet/minecraft/world/level/material/FogType;Lnet/minecraft/world/entity/Entity;)Z")
     )
     private boolean redirectIsApplicable(FogEnvironment instance, FogType fogType, Entity entity) {
+        // If the mod is disabled, instantly return the default vanilla behavior
+        if (!ConfigManager.isModEnabled) {
+            return instance.isApplicable(fogType, entity);
+        }
+
         String className = instance.getClass().getSimpleName();
 
         if (className.contains("Blindness") && !ModOptions.RENDER_BLINDNESS_FOG.get()) {
@@ -50,6 +59,9 @@ public class FogRendererMixin {
 
     @Inject(method = "setupFog", at = @At("RETURN"))
     private void onSetupFogReturn(Camera camera, int renderDistanceInChunks, DeltaTracker deltaTracker, float darkenWorldAmount, ClientLevel level, CallbackInfoReturnable<FogData> cir) {
+        // If the mod is disabled globally, do not apply any custom fog distances
+        if (!ConfigManager.isModEnabled) return;
+
         FogData fog = cir.getReturnValue();
         if (fog == null) return;
 

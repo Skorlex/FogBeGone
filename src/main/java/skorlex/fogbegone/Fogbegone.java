@@ -24,7 +24,7 @@ public class Fogbegone implements ClientModInitializer {
 	private static final KeyMapping openSettingsKey = KeyMappingHelper.registerKeyMapping(
 			new KeyMapping(
 					"key.fogbegone.open_settings", // The translation key for the key mapping
-					InputConstants.Type.KEYSYM,    // The type of the keybinding
+					InputConstants.Type.KEYBOARD,  // Updated to the new 26.3 SDL3 input type
 					InputConstants.KEY_F9,         // The default keycode (F9)
 					CATEGORY                       // The category of the mapping
 			)

@@ -18,6 +18,9 @@ public class ConfigManager {
     // Locates the Minecraft 'config' folder and targets 'fogbegone.json'
     private static final File CONFIG_FILE = FabricLoader.getInstance().getConfigDir().resolve("fogbegone.json").toFile();
 
+    // New global toggle state
+    public static boolean isModEnabled = true;
+
     public static void load() {
         if (CONFIG_FILE.exists()) {
             try (FileReader reader = new FileReader(CONFIG_FILE)) {
@@ -27,6 +30,9 @@ public class ConfigManager {
                     save();
                     return;
                 }
+
+                // Check for the global toggle
+                if (json.has("isModEnabled")) isModEnabled = json.get("isModEnabled").getAsBoolean();
 
                 // Check if the property exists in the JSON, and if so, update the OptionInstance
                 if (json.has("underwaterFogOpacity")) ModOptions.UNDERWATER_FOG_OPACITY.set(json.get("underwaterFogOpacity").getAsInt());
@@ -51,6 +57,9 @@ public class ConfigManager {
     public static void save() {
         JsonObject json = new JsonObject();
 
+        // Save global toggle
+        json.addProperty("isModEnabled", isModEnabled);
+
         // Grab the current values from the OptionInstances and add them to the JSON object
         json.addProperty("underwaterFogOpacity", ModOptions.UNDERWATER_FOG_OPACITY.get());
         json.addProperty("lavaFogOpacity", ModOptions.LAVA_FOG_OPACITY.get());
@@ -67,5 +76,21 @@ public class ConfigManager {
             System.err.println("Failed to save FogBeGone config!");
             e.printStackTrace();
         }
+    }
+
+    // New method to trigger the "Reset Defaults" logic
+    public static void resetToDefaults() {
+        isModEnabled = true;
+        ModOptions.UNDERWATER_FOG_OPACITY.set(100);
+        ModOptions.LAVA_FOG_OPACITY.set(100);
+        ModOptions.RENDER_DARKNESS_FOG.set(true);
+        ModOptions.RENDER_BLINDNESS_FOG.set(true);
+        ModOptions.RENDER_OVERWORLD_FOG.set(true);
+        ModOptions.RENDER_NETHER_FOG.set(true);
+        ModOptions.RENDER_END_FOG.set(true);
+        ModOptions.RENDER_BORDER_FOG.set(true);
+
+        // Ensure changes are immediately written to the file
+        save();
     }
 }
