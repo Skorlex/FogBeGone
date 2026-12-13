@@ -4,7 +4,8 @@
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [],
 	"client": [
-		"FogRendererMixin"
+		"FogRendererMixin",
+		"LightmapRenderStateExtractorMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

@@ -11,16 +11,23 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 
+/**
+ * Handles loading, saving, and resetting FogBeGone settings in {@code config/fogbegone.json}.
+ */
 public class ConfigManager {
-    // We use GsonBuilder with setPrettyPrinting so the JSON file is readable for players
+    // Pretty-printed Gson instance so players can manually inspect or edit fogbegone.json
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
-    // Locates the Minecraft 'config' folder and targets 'fogbegone.json'
+    // Targets config/fogbegone.json inside the active Minecraft instance directory
     private static final File CONFIG_FILE = FabricLoader.getInstance().getConfigDir().resolve("fogbegone.json").toFile();
 
-    // New global toggle state
+    // Master toggle that enables or disables all FogBeGone modifications
     public static boolean isModEnabled = true;
 
+    /**
+     * Reads saved option values from {@code config/fogbegone.json}, or creates
+     * a new file with default values if none exists yet.
+     */
     public static void load() {
         if (CONFIG_FILE.exists()) {
             try (FileReader reader = new FileReader(CONFIG_FILE)) {
@@ -31,12 +38,17 @@ public class ConfigManager {
                     return;
                 }
 
-                // Check for the global toggle
+                // Load the global toggle
                 if (json.has("isModEnabled")) isModEnabled = json.get("isModEnabled").getAsBoolean();
 
-                // Check if the property exists in the JSON, and if so, update the OptionInstance
+                // Load individual fog sliders and toggles if present in the JSON file
                 if (json.has("underwaterFogOpacity")) ModOptions.UNDERWATER_FOG_OPACITY.set(json.get("underwaterFogOpacity").getAsInt());
                 if (json.has("lavaFogOpacity")) ModOptions.LAVA_FOG_OPACITY.set(json.get("lavaFogOpacity").getAsInt());
+                if (json.has("powderSnowFogOpacity")) {
+                    ModOptions.POWDER_SNOW_FOG_OPACITY.set(json.get("powderSnowFogOpacity").getAsInt());
+                } else if (json.has("powderedSnowFogOpacity")) {
+                    ModOptions.POWDER_SNOW_FOG_OPACITY.set(json.get("powderedSnowFogOpacity").getAsInt());
+                }
                 if (json.has("renderDarknessFog")) ModOptions.RENDER_DARKNESS_FOG.set(json.get("renderDarknessFog").getAsBoolean());
                 if (json.has("renderBlindnessFog")) ModOptions.RENDER_BLINDNESS_FOG.set(json.get("renderBlindnessFog").getAsBoolean());
                 if (json.has("renderOverworldFog")) ModOptions.RENDER_OVERWORLD_FOG.set(json.get("renderOverworldFog").getAsBoolean());
@@ -54,15 +66,19 @@ public class ConfigManager {
         }
     }
 
+    /**
+     * Writes all current option values to {@code config/fogbegone.json}.
+     */
     public static void save() {
         JsonObject json = new JsonObject();
 
         // Save global toggle
         json.addProperty("isModEnabled", isModEnabled);
 
-        // Grab the current values from the OptionInstances and add them to the JSON object
+        // Save current OptionInstance values
         json.addProperty("underwaterFogOpacity", ModOptions.UNDERWATER_FOG_OPACITY.get());
         json.addProperty("lavaFogOpacity", ModOptions.LAVA_FOG_OPACITY.get());
+        json.addProperty("powderSnowFogOpacity", ModOptions.POWDER_SNOW_FOG_OPACITY.get());
         json.addProperty("renderDarknessFog", ModOptions.RENDER_DARKNESS_FOG.get());
         json.addProperty("renderBlindnessFog", ModOptions.RENDER_BLINDNESS_FOG.get());
         json.addProperty("renderOverworldFog", ModOptions.RENDER_OVERWORLD_FOG.get());
@@ -78,11 +94,14 @@ public class ConfigManager {
         }
     }
 
-    // New method to trigger the "Reset Defaults" logic
+    /**
+     * Restores all FogBeGone options to their vanilla-matching defaults and saves immediately.
+     */
     public static void resetToDefaults() {
         isModEnabled = true;
         ModOptions.UNDERWATER_FOG_OPACITY.set(100);
         ModOptions.LAVA_FOG_OPACITY.set(100);
+        ModOptions.POWDER_SNOW_FOG_OPACITY.set(100);
         ModOptions.RENDER_DARKNESS_FOG.set(true);
         ModOptions.RENDER_BLINDNESS_FOG.set(true);
         ModOptions.RENDER_OVERWORLD_FOG.set(true);
